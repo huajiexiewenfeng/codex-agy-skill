@@ -1,0 +1,3 @@
+interface:
+  display_name: "agy"
+  short_description: "用本机 AGY 写作和续改，默认 Neon High，支持指定模型"
