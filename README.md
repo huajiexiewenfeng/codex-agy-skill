@@ -43,6 +43,12 @@ $agy 续改“换书”，把地点改到一楼大厅，保留原来的时间和
 - **核对结果**　成功时脚本返回 `model`、`resumed`、`version` 和本机文件路径等信息。新稿通常为 `false` 和 `1`。第一次续改应为 `true` 和 `2`，并且两次返回的 AGY 会话 ID 一致。模型字段记录的是脚本请求的 ID。
 - **导出**　请 Codex 将确认版另存到项目目录。原始版本保存在 `~/.local/state/codex-agy/` 下，卸载技能不会自动删除这些文件。
 
+## 命令行里用 codex exec 时
+
+日常在 Codex 对话框发送 `$agy` 提示词就好。如果你用脚本执行 `codex exec`，留意它默认使用只读沙箱。写稿需要运行本机命令、联网，并写入 AGY 会话目录和本技能的稿件目录。
+
+在 Mac 上试写同一条摘要时，默认的非交互调用能找到技能，但权限请求未通过。改用 `codex exec --approve-for-me` 后，命令交给自动审批，成功取得 `gemini-4-neon-high` 的第 1 版摘要。这是本机测试结果，权限仍由你的环境决定。先查看 [Codex 非交互模式说明](https://learn.chatgpt.com/docs/non-interactive-mode)，按任务需要选择权限。
+
 ## 常见问题
 
 | 现象 | 检查办法 |
