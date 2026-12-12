@@ -1,11 +1,17 @@
 ---
 name: agy
-description: 用本机 Antigravity CLI 直接调用 Gemini 等模型写作、审稿、润色和续改。适用于普通 Codex 对话和 codex-team 正式 Worker。用户指定 $agy、让 AGY 或 Gemini 执笔、选 Neon High 等模型，或接着修改本对话已有的 AGY 稿件时使用。仅问用法、讨论选型或明确要开 Orca Worker 时另按该请求处理。
+description: 用本机 Antigravity CLI 调用 Gemini 等模型，按用户提供的文字写作、审阅代码、评估方案、分析数据或继续追问。适用于普通 Codex 对话和 codex-team 正式 Worker。用户指定 $agy、让 AGY 或 Gemini 执笔、选 Neon High 等模型，或接着修改本对话已有的 AGY 稿件时使用。仅问用法、讨论选型或明确要开 Orca Worker 时另按该请求处理。
 ---
 
 # agy
 
 用本技能下的 `scripts/agy.py` 调用本机已登录的 `agy`。用户只需说出任务。自动处理稿名、模型和会话 ID。普通对话直接执行，已加入团队的正式 Worker 仍按本人的任务约定接收和提交成果。
+
+## 代码、方案和数据
+
+用户点名 `$agy` 或要求让 Gemini 参与分析时，把用户允许提供的必要文字、代码片段或脱敏数据交给模型。新任务用 `new --draft <任务名>`，例如“分页检查”。追问同一问题时用 `revise --draft <任务名>`。这里的稿名也可以是任务名。
+
+本技能要求 Gemini 只返回分析或建议，不调用工具、不联网查资料、不读写项目文件、不执行命令。查资料、改文件、跑测试由 Codex 按用户的请求和已有权限完成。报告时区分模型建议和实际验证结果。例如让 Gemini 给出分页错误的反例和修复建议，再由 Codex 独立检查边界值。
 
 ## 写作与改稿
 
