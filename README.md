@@ -13,7 +13,7 @@
 
 ## 开始前
 
-- 需要能运行本机命令、联网和保存文件的 Codex、Python 3.9+ 和已登录的 Antigravity CLI。脚本只用 Python 标准库，依赖 Unix 的 `fcntl`。在 macOS 上验证，原生 Windows 暂不支持。
+- 需要能运行本机命令、联网和保存文件的 Codex、Python 3.9+ 和已登录的 Antigravity CLI。脚本只用 Python 标准库。原生 Windows 使用 `msvcrt` 锁定稿件，macOS 和 Linux 使用 `fcntl`。
 - 按 [Google 安装指南](https://antigravity.google/docs/getting-started/?tab=cli) 安装 **Antigravity CLI**。在终端依次运行以下命令，已有登录可跳过第二行。
 
 ```sh

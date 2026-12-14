@@ -32,6 +32,15 @@ python3 ~/.codex/skills/agy/scripts/agy.py list
 python3 ~/.codex/skills/agy/scripts/agy.py revise --draft 传话员 --model "Carbon High" --file /path/to/edits.md
 ```
 
+Windows PowerShell 可用以下命令。未设置 `CODEX_HOME` 时使用默认目录。若 Python 由 uv 管理，可将 `python` 换成 `& (uv python find)`。
+
+```powershell
+$root = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { "$HOME/.codex" }
+$scriptPath = Join-Path $root "skills/agy/scripts/agy.py"
+python $scriptPath models
+python $scriptPath list
+```
+
 短要求可用 `--text`，长稿用 UTF-8 文件或标准输入。按需整理素材、读者、风格、篇幅、保留项和交付格式。只提供已获授权的任务文字，不传整段对话、内部指令、凭据、团队注册信息或原始 MCP 回执。脚本通过标准输入发送正文，AGY 在单独的工作目录中处理文字。
 
 **团队 Worker** 在 `new`、`revise` 和 `list` 后都带上 `--team <团队ID> --task <任务ID>`，使用已核实的原分配信息。两项参数只用于本机区分任务。返工沿用原任务标识。遵守既有分工，由 Worker 负责查证、提交和转达问题，Manager 负责验收。普通对话省略这两个参数，无需读取团队 MCP。

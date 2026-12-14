@@ -2,7 +2,7 @@
 """Call the local Antigravity CLI and keep each Codex draft on its own conversation."""
 
 import argparse
-import fcntl
+import errno
 import hashlib
 import json
 import os
@@ -15,6 +15,11 @@ import tempfile
 import time
 import uuid
 
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
+
 
 DEFAULT_MODEL = "gemini-4-neon-high"
 STORE = Path.home() / ".local" / "state" / "codex-agy"
@@ -25,7 +30,10 @@ INSTRUCTION = (
 
 
 def cli(args, *, cwd, timeout, message=None):
-    binary = shutil.which("agy") or str(Path.home() / ".local/bin/agy")
+    fallback = Path.home() / ".local/bin/agy"
+    if os.name == "nt":
+        fallback = Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData/Local") / "agy/bin/agy.exe"
+    binary = shutil.which("agy") or str(fallback)
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("CODEX_", "ORCA_")) and k not in ("PWD", "OLDPWD")}
     try:
@@ -85,15 +93,17 @@ def scope_dir(team, task):
 
 
 def write_atomic(path, text):
-    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, encoding="utf-8", delete=False) as f:
-        tmp = Path(f.name)
-        try:
+    handle = tempfile.NamedTemporaryFile(mode="w", dir=path.parent, encoding="utf-8", delete=False)
+    tmp = Path(handle.name)
+    try:
+        with handle as f:
             f.write(text)
             f.flush()
             os.fsync(f.fileno())
-            os.replace(tmp, path)
-        finally:
-            tmp.unlink(missing_ok=True)
+        # Windows requires the temporary file to be closed before replacement.
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def finish_save(folder, state):
@@ -174,8 +184,14 @@ def run(args):
     folder.mkdir(parents=True, mode=0o700, exist_ok=True)
     with (folder / "lock").open("a") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+            if os.name == "nt":
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                raise
             raise RuntimeError("当前对话或任务正在写稿，等待已有调用结束。") from None
         state = json.loads(index.read_text("utf-8")) if index.exists() else empty
         pending = folder / "completed.json"
@@ -237,6 +253,9 @@ def main():
             source = sub.add_mutually_exclusive_group()
             source.add_argument("--file", type=Path, help="UTF-8 写作要求或编辑意见")
             source.add_argument("--text", help="简短的写作要求或编辑意见")
+    if os.name == "nt":
+        for stream in (sys.stdin, sys.stdout, sys.stderr):
+            stream.reconfigure(encoding="utf-8")
     os.umask(0o077)
     try:
         print(json.dumps(run(parser.parse_args()), ensure_ascii=False, indent=2))
